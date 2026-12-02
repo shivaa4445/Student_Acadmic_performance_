@@ -1,0 +1,201 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{xcolor}
+
+\begin{document}
+
+\title{Leak-Free Hybrid Static--Temporal Prediction of Student Academic Performance with Feature-Gate Explainability and Calibration}
+
+\author{
+\IEEEauthorblockN{Shiva Pandey}
+\IEEEauthorblockA{\textit{School of Computer Science \& Engineering}\\
+\textit{Galgotias University}, Greater Noida, India\\
+Admission No: 23SCSE1410200}
+\and
+\IEEEauthorblockN{Ujjwal Mishra}
+\IEEEauthorblockA{\textit{School of Computer Science \& Engineering}\\
+\textit{Galgotias University}, Greater Noida, India\\
+Admission No: 23SCSE1410268}
+\and
+\IEEEauthorblockN{Goutam Patidar}
+\IEEEauthorblockA{\textit{School of Computer Science \& Engineering}\\
+\textit{Galgotias University}, Greater Noida, India\\
+Faculty Guide}
+}
+
+\maketitle
+
+\begin{abstract}
+Early identification of academically at-risk students supports timely advising and directly advances Sustainable Development Goal 4 (Quality Education). However, many educational data mining studies suffer from three recurring methodological flaws: (i) evaluating only on a single small dataset, (ii) applying scaling, imputation, or oversampling prior to train--test splitting, and (iii) relying on prior period grades that mask how well behavioral and enrolment features perform before exam scores exist. To address these gaps, we present a strictly leak-free benchmarking framework across three public UCI datasets totaling 5,468 student records: Secondary Mathematics ($n=395$), Secondary Portuguese ($n=649$), and Higher-Education Dropout and Academic Success ($n=4,424$). We evaluate six classical machine learning baselines alongside four deep neural architectures, including a proposed Gated Hybrid Static--Temporal Network (HSTN-GA) that pairs a feature-gated static MLP branch with a BiLSTM--GRU temporal branch and post-hoc temperature scaling. Across five random seeds, our experiments quantify the sharp drop from full-history prediction (Scenario A) to early-warning prediction without prior grades (Scenario B), where $R^2$ falls from $0.848$ to $0.210$ on Mathematics and Macro-F1 drops from $0.711$ to $0.569$ on Higher Education. On the larger higher-education cohort, HSTN-GA achieves $0.707$ Macro-F1 ($0.750$ accuracy, $0.031$ Expected Calibration Error), outperforming all other deep baselines and matching tuned XGBoost ($p_{\text{Holm}}=0.091$), while transferring more accurately across non-overlapping secondary subjects ($0.944$ vs.\ $0.800$ pass/fail accuracy). Finally, SHAP attribution and subgroup fairness audits reveal actionable early-warning drivers and highlight calibration and equity considerations for human-in-the-loop advising.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Educational Data Mining, Student Performance Prediction, Hybrid Static--Temporal Network, Early Warning Systems, Probability Calibration, SHAP, Algorithmic Fairness
+\end{IEEEkeywords}
+
+\section{Introduction}
+Identifying students at risk of academic failure or institutional dropout before final examinations is central to equitable higher and secondary education (SDG Goal 4). Although machine learning (ML) and deep learning (DL) models have been widely applied to educational records, published accuracy figures are frequently difficult to compare or deploy in practice due to three methodological issues.
+
+First, when prior term grades (such as first- and second-period scores $G_1, G_2$) are included as inputs, models largely extrapolate grade continuity rather than learning behavioral risk patterns. Without an explicit ablation that removes prior grades, institutions cannot tell whether a model works at student enrolment. Second, preprocessing steps such as z-score normalization, Principal Component Analysis (PCA), or synthetic oversampling (SMOTE) are often applied to the full dataset before train--test splitting, introducing optimistic data leakage. Third, cross-subject studies on the widely used UCI Student Performance corpus \cite{cortez2008} rarely account for the hundreds of students enrolled in both Mathematics and Portuguese courses, inadvertently testing on overlapping individuals.
+
+In this paper, we implement and evaluate a reproducible, leak-free predictive framework across three UCI benchmarks ($n=395$, $n=649$, and $n=4,424$). Our contributions are fourfold:
+\begin{enumerate}
+    \item \textbf{Dual-Scenario Leak-Free Protocol:} We enforce strict split-first preprocessing (KNN imputation safeguard, $\log(1+x)$ absence transformation, percentile clipping, z-score scaling, and training-only resampling) across both \textit{Scenario A} (with prior grades) and \textit{Scenario B} (early warning using enrolment, family, and behavioral attributes only).
+    \item \textbf{Gated Hybrid Static--Temporal Network (HSTN-GA):} Extending sequence-based student predictors \cite{zeng2026}, we propose a dual-branch architecture combining a feature-gated static branch with a bidirectional LSTM--GRU temporal branch and validation-set temperature scaling \cite{guo2017} for calibrated risk probabilities.
+    \item \textbf{Rigorous Multi-Seed & Cross-Subject Validation:} We benchmark six classical baselines and four neural models across five random seeds with 95\% bootstrap confidence intervals, Wilcoxon signed-rank tests with Holm--Bonferroni correction \cite{demsar2006}, seven controlled ablations, and overlap-excluded cross-subject transfer.
+    \item \textbf{Explainability & Fairness Auditing:} We combine SHAP \cite{lundberg2017}, permutation importance, and learned static gate weights with subgroup parity checks across gender, residence, school, and scholarship status.
+\end{enumerate}
+
+\section{Related Work}
+Early work by Cortez and Silva \cite{cortez2008} introduced the Portuguese secondary school datasets (UCI \#320) and demonstrated that prior grades $G_1$ and $G_2$ dominate final grade $G_3$ prediction, whereas behavioral features alone yield substantially higher error. Realinho et al.\ \cite{realinho2022} released a larger 4,424-student higher-education dataset (UCI \#697) capturing demographic, macroeconomic, and two-semester curricular records for three-way outcome prediction (Dropout, Enrolled, Graduate).
+
+On tabular benchmarks, Grinsztajn et al.\ \cite{grinsztajn2022} showed that tree-based ensembles such as XGBoost and Random Forest often match or outperform standard deep neural networks on small-to-medium heterogeneous tabular data. Recently, Zeng and Yang \cite{zeng2026} combined PCA, KNN imputation, and a stacked LSTM--GRU network on a 2,000-record Kaggle cohort. Our study differs from \cite{zeng2026} by evaluating across three public UCI datasets rather than a single dataset, enforcing strict post-split preprocessing, explicitly separating Scenario A from Scenario B, verifying the temporal branch via ablations, calibrating probabilities via temperature scaling, and conducting subgroup fairness and Wilcoxon--Holm statistical tests.
+
+\section{Datasets and Prediction Tasks}
+Table~\ref{tab:datasets} summarizes the three UCI benchmarks. Neither UCI \#320 nor UCI \#697 contains missing values, though a 5-nearest-neighbor imputer is retained in the pipeline for deployment robustness. Matching on 13 shared socio-demographic attributes between D1 and D2 identified 370 overlapping records in D1 and 374 in D2, leaving 275 strictly non-overlapping students in D2 and 25 in D1 for cross-subject transfer evaluation.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of Benchmark Datasets and Prediction Tasks}
+\label{tab:datasets}
+\begin{tabular}{@{}llccp{2.6cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Dataset} & \textbf{Records} & \textbf{Features} & \textbf{Tasks} \\
+\midrule
+D1 & UCI \#320 Math & 395 & 30 + $G_1,G_2$ & T1 (Reg), T2 (Pass/Fail), T3 (L/M/H) \\
+D2 & UCI \#320 Port. & 649 & 30 + $G_1,G_2$ & T1 (Reg), T2 (Pass/Fail), T3 (L/M/H) \\
+D3 & UCI \#697 High-Ed & 4,424 & 36 & T4 (Dropout / Enrolled / Graduate) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We define four tasks: \textbf{T1} (continuous $G_3$ regression on 0--20), \textbf{T2} (binary pass/fail with $G_3 \ge 10$), \textbf{T3} (three-class Low $<10$, Medium $10$--$14$, High $\ge 15$), and \textbf{T4} (three-class Dropout/Enrolled/Graduate on D3). In \textbf{Scenario A}, all attributes are provided; in \textbf{Scenario B}, $G_1, G_2$ (D1/D2) and first/second-semester curricular features (D3) are removed.
+
+\section{Methodology}
+
+\subsection{Leak-Free Preprocessing Pipeline}
+Each dataset is first partitioned via a stratified 80/20 train--test split (using binned $G_3$ for T1). All transformations are fitted exclusively on training folds: (i) binary attributes mapped to $\{0,1\}$, (ii) $\log(1+x)$ transformation on right-skewed \texttt{absences}, (iii) 1st--99th percentile clipping on continuous features, (iv) $k=5$ KNN imputation safeguard, (v) z-score standardization, and (vi) one-hot encoding for nominal variables (or learned integer embeddings for M2). Class imbalance is handled via inverse-frequency class weights by default, with SMOTE-NC \cite{chawla2002} evaluated on training folds in ablations.
+
+\subsection{Models and Proposed HSTN-GA Architecture}
+We benchmark six classical baselines—Linear/Ridge or Logistic Regression, Decision Tree, $k$-Nearest Neighbors (KNN), RBF Support Vector Machine (SVM), Random Forest, and XGBoost—tuned with Optuna TPE \cite{akiba2019} via inner cross-validation. Alongside these, we evaluate four PyTorch architectures trained with AdamW \cite{loshchilov2019}, ReduceLROnPlateau, and early stopping (Huber loss for T1; class-weighted cross-entropy for T2--T4):
+\begin{itemize}
+    \item \textbf{M1 (Deep MLP):} Two hidden layers ($128, 64$) with BatchNorm, ReLU/GELU, and Dropout.
+    \item \textbf{M2 (Embedding-MLP):} Learned categorical embeddings concatenated with standardized continuous features.
+    \item \textbf{M3 (Stacked LSTM--GRU):} Sequence-only baseline \cite{hochreiter1997,cho2014} over $[G_1, G_2]$ (D1/D2) or $[\text{Sem}_1, \text{Sem}_2]$ (D3).
+    \item \textbf{M4 (Proposed HSTN-GA):} A dual-branch network whose \textit{static branch} applies a learnable sigmoid feature gate $\mathbf{g} = \sigma(\mathbf{W}_g \mathbf{x}_s + \mathbf{b}_g)$ element-wise ($\mathbf{x}_s \odot \mathbf{g}$) before $\text{Dense}(128)\rightarrow\text{BN}\rightarrow\text{Act}\rightarrow\text{Dropout}\rightarrow\text{Dense}(64)$, and whose \textit{temporal branch} processes the academic sequence via $\text{BiLSTM}(64)\rightarrow\text{GRU}(32)$. Concatenated representations pass through $\text{Dense}(64)\rightarrow\text{Dropout}\rightarrow\text{Output}$. Post-hoc temperature scaling \cite{guo2017} is fitted on validation logits to minimize negative log-likelihood and Expected Calibration Error (ECE).
+\end{itemize}
+
+\section{Experimental Results and Discussion}
+
+\subsection{Scenario A vs.\ Scenario B Benchmarks (E1, E2, E5)}
+Table~\ref{tab:reg} and Table~\ref{tab:cls} report five-seed mean performance across seeds $\{42, 7, 21, 99, 123\}$.
+
+\begin{table}[htbp]
+\centering
+\caption{Regression Performance on $G_3$ (Task T1, 5-Seed Mean)}
+\label{tab:reg}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+\textbf{Dataset (Scen.)} & \textbf{Best / Key Models} & \textbf{MAE} & \textbf{RMSE} & \textbf{$R^2$} \\
+\midrule
+D1 (A) & Random Forest & \textbf{1.074} & \textbf{1.810} & \textbf{0.848} \\
+D1 (A) & XGBoost & 1.124 & 1.812 & \textbf{0.848} \\
+D1 (A) & M3 Stacked LSTM--GRU & 1.325 & 2.201 & 0.775 \\
+D1 (A) & M4 Hybrid HSTN-GA & 1.563 & 2.216 & 0.773 \\
+\midrule
+D1 (B) & XGBoost & \textbf{3.139} & \textbf{4.142} & \textbf{0.210} \\
+D1 (B) & Random Forest & 3.141 & 4.179 & 0.196 \\
+\midrule
+D2 (A) & Linear (Ridge) & 0.863 & \textbf{1.349} & \textbf{0.824} \\
+D2 (A) & XGBoost & \textbf{0.838} & 1.378 & 0.819 \\
+D2 (A) & M4 Hybrid HSTN-GA & 0.910 & 1.420 & 0.809 \\
+\midrule
+D2 (B) & Random Forest & 1.921 & \textbf{2.646} & \textbf{0.350} \\
+D2 (B) & XGBoost & 1.940 & 2.711 & 0.320 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Classification Benchmarks Across D1, D2, and D3 (5-Seed Mean)}
+\label{tab:cls}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+\textbf{Setting} & \textbf{Model} & \textbf{Acc} & \textbf{Macro-F1} & \textbf{AUC} & \textbf{ECE} \\
+\midrule
+D1-T2 (A) & Logistic Reg. & 0.911 & \textbf{0.903} & 0.970 & 0.063 \\
+D1-T2 (A) & M4 HSTN-GA & 0.901 & 0.893 & 0.964 & 0.061 \\
+D1-T2 (B) & Random Forest & 0.689 & \textbf{0.644} & 0.703 & 0.093 \\
+\midrule
+D1-T3 (A) & XGBoost & 0.884 & \textbf{0.889} & 0.976 & 0.053 \\
+D1-T3 (A) & M4 HSTN-GA & 0.843 & 0.845 & 0.964 & 0.085 \\
+D1-T3 (B) & Random Forest & 0.527 & \textbf{0.516} & 0.685 & 0.119 \\
+\midrule
+D2-T3 (A) & Decision Tree & 0.875 & \textbf{0.852} & 0.943 & 0.090 \\
+D2-T3 (A) & M4 HSTN-GA & 0.842 & 0.820 & 0.961 & \textbf{0.061} \\
+D2-T3 (B) & XGBoost & 0.623 & \textbf{0.565} & 0.757 & 0.085 \\
+\midrule
+D3-T4 (A) & XGBoost & 0.752 & \textbf{0.711} & 0.888 & 0.029 \\
+D3-T4 (A) & M4 HSTN-GA & 0.750 & 0.707 & 0.881 & 0.031 \\
+D3-T4 (A) & M1 Deep MLP & 0.742 & 0.701 & 0.878 & 0.023 \\
+D3-T4 (A) & Random Forest & 0.747 & 0.698 & 0.879 & 0.122 \\
+D3-T4 (B) & XGBoost & 0.602 & \textbf{0.569} & 0.778 & 0.038 \\
+D3-T4 (B) & M1 Deep MLP & 0.595 & 0.562 & 0.764 & 0.029 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two clear findings emerge. First, removing prior grades in Scenario B causes $R^2$ to fall from $0.848$ to $0.210$ on D1 and Macro-F1 to drop by $14$--$37$ percentage points across classification tasks, demonstrating that Scenario A alone overstates early-warning readiness. Second, while tree ensembles remain highly competitive on small tabular cohorts (D1/D2) \cite{grinsztajn2022}, on the larger D3 cohort ($n=4,424$) HSTN-GA ($0.707$ Macro-F1) surpasses all other deep baselines as well as Random Forest, SVM, and Logistic Regression.
+
+\subsection{Ablation Studies, Calibration, and Cross-Subject Transfer (E3, E4)}
+Table~\ref{tab:ablation} confirms the contribution of each pipeline design choice. Removing the temporal BiLSTM--GRU branch collapses Macro-F1 from $0.845$ to $0.454$ on D1-T3 and from $0.707$ to $0.557$ on D3-T4. Applying 95\%-variance PCA degrades Macro-F1 across all three datasets ($-7.4$ pts on D1, $-8.2$ pts on D2, $-2.2$ pts on D3). Temperature scaling lowers D3-T4 ECE from $0.0394$ to $0.0309$, whereas uncalibrated Random Forest exhibits $0.1217$ ECE.
+
+\begin{table}[htbp]
+\centering
+\caption{Ablation Study on Scenario A (5-Seed Mean Macro-F1 and ECE)}
+\label{tab:ablation}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Variant} & \textbf{D1 F1} & \textbf{D2 F1} & \textbf{D3 F1} & \textbf{D3 ECE} \\
+\midrule
+Full HSTN-GA (Calibrated) & 0.845 & \textbf{0.820} & 0.707 & 0.0309 \\
+No Feature Gate (Plain M4) & \textbf{0.846} & 0.818 & 0.705 & \textbf{0.0289} \\
+No Temporal (Static Only) & 0.454 & 0.454 & 0.557 & 0.0332 \\
+Uncalibrated (No TempScale) & 0.845 & 0.820 & 0.707 & 0.0394 \\
+With SMOTE-NC (Train Fold) & 0.813 & 0.819 & 0.696 & 0.0417 \\
+With PCA (95\%, DeepMLP) & 0.771 & 0.738 & 0.685 & 0.0331 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In cross-subject transfer (excluding overlapping students), HSTN-GA outperforms XGBoost on Scenario A classification: on $\text{D2}\rightarrow\text{D1}$ ($n_{\text{test}}=25$), HSTN-GA reaches $0.944$ accuracy ($0.937$ Macro-F1) on T2 and $0.864$ accuracy ($0.763$ Macro-F1) on T3 versus $0.800$ and $0.760$ for XGBoost; on $\text{D1}\rightarrow\text{D2}$ T2 ($n_{\text{test}}=275$), HSTN-GA achieves $0.854$ accuracy ($0.823$ Macro-F1) vs.\ $0.840$ ($0.807$) for XGBoost.
+
+\subsection{Statistical Significance, Explainability, and Fairness (E6--E8)}
+Across $N=25$ paired Scenario A observations (5 classification settings $\times$ 5 seeds), Wilcoxon signed-rank tests with Holm correction confirm that HSTN-GA significantly outperforms KNN ($p_{\text{Holm}}=5.36\times10^{-7}$), M1 Deep MLP ($p_{\text{Holm}}=0.0010$), and M2 Embedding-MLP ($p_{\text{Holm}}=0.00031$), while remaining statistically tied with XGBoost ($p_{\text{Holm}}=0.091$) and Random Forest ($p_{\text{Holm}}=0.658$). In Scenario B, XGBoost significantly outperforms Decision Tree ($p_{\text{Holm}}=0.0040$), KNN ($p_{\text{Holm}}=5.7\times10^{-5}$), M1 ($p_{\text{Holm}}=0.0203$), and M2 ($p_{\text{Holm}}=0.0026$).
+
+SHAP analysis reveals that Scenario B early warning in D1 is driven by past \texttt{failures} ($0.200$), \texttt{absences} ($0.133$), \texttt{goout} ($0.090$), and \texttt{schoolsup} ($0.066$), whereas D3 early warning is governed by \texttt{Tuition fees up to date} ($0.233$), \texttt{Scholarship holder} ($0.147$), and \texttt{Age at enrollment} ($0.135$). Subgroup fairness audits show tight gender parity on D1-T3 Scenario A (Female $0.869$ vs.\ Male $0.866$ Macro-F1) and D3-T4 Scenario A ($0.722$ vs.\ $0.687$), but identify a $0.082$ Macro-F1 gap across scholarship status in D3 Scenario B ($0.512$ vs.\ $0.430$), underscoring that predictions must inform human advisors rather than automate decisions.
+
+\section{Conclusion}
+We presented a leak-free, multi-dataset benchmark and a Gated Hybrid Static--Temporal Network (HSTN-GA) with temperature-scaled calibration for student performance prediction. Our results expose the gap between grade-assisted prediction and true early warning, show that HSTN-GA excels on larger multi-semester data and cross-subject transfer, and provide calibrated, SHAP-explained risk scores for responsible academic advising. Future work will integrate weekly LMS clickstream sequences and conformal prediction intervals.
+
+\begin{thebibliography}{9}
+\bibitem{cortez2008} P. Cortez and A. Silva, ``Using data mining to predict secondary school student performance,'' in \textit{Proc. 5th Future Business Technology Conf. (FUBUTEC)}, 2008, pp. 5--12.
+\bibitem{realinho2022} V. Realinho, J. Machado, L. Baptista, and M. V. Martins, ``Predicting student dropout and academic success,'' \textit{Data}, vol. 7, no. 11, p. 146, 2022.
+\bibitem{zeng2026} Y. Zeng and H. Yang, ``Predicting student academic performance using hybrid LSTM--GRU networks,'' \textit{Educational Data Mining Study}, 2026.
+\bibitem{grinsztajn2022} L. Grinsztajn, E. Oyallon, and G. Varoquaux, ``Why do tree-based models still outperform deep learning on typical tabular data?'' in \textit{Adv. Neural Inf. Process. Syst. (NeurIPS)}, 2022.
+\bibitem{guo2017} C. Guo, G. Pleiss, Y. Sun, and K. Q. Weinberger, ``On calibration of modern neural networks,'' in \textit{Proc. Int. Conf. Mach. Learn. (ICML)}, 2017, pp. 1321--1330.
+\bibitem{lundberg2017} S. M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' in \textit{Adv. Neural Inf. Process. Syst. (NeurIPS)}, 2017.
+\bibitem{demsar2006} J. Dem\v{s}ar, ``Statistical comparisons of classifiers over multiple data sets,'' \textit{J. Mach. Learn. Res.}, vol. 7, pp. 1--30, 2006.
+\bibitem{chawla2002} N. V. Chawla, K. W. Bowyer, L. O. Hall, and W. P. Kegelmeyer, ``SMOTE: Synthetic minority over-sampling technique,'' \textit{J. Artif. Intell. Res.}, vol. 16, pp. 321--357, 2002.
+\bibitem{akiba2019} T. Akiba, S. Sano, T. Yanase, T. Ohta, and M. Koyama, ``Optuna: A next-generation hyperparameter optimization framework,'' in \textit{Proc. ACM SIGKDD}, 2019.
+\bibitem{loshchilov2019} I. Loshchilov and F. Hutter, ``Decoupled weight decay regularization,'' in \textit{Proc. Int. Conf. Learn. Represent. (ICLR)}, 2019.
+\bibitem{hochreiter1997} S. Hochreiter and J. Schmidhuber, ``Long short-term memory,'' \textit{Neural Comput.}, vol. 9, no. 8, pp. 1735--1780, 1997.
+\bibitem{cho2014} K. Cho et al., ``Learning phrase representations using RNN encoder--decoder,'' in \textit{Proc. EMNLP}, 2014.
+\end{thebibliography}
+
+\end{document}

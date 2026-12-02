@@ -1,0 +1,632 @@
+{
+  "D1_T1_A": {
+    "tabular": {
+      "Linear_Logistic": {
+        "alpha": 11.312854437890858
+      },
+      "Decision_Tree": {
+        "max_depth": 5,
+        "min_samples_leaf": 8
+      },
+      "KNN": {
+        "n_neighbors": 7,
+        "weights": "distance"
+      },
+      "SVM": {
+        "C": 5.675206026988746,
+        "gamma": "auto"
+      },
+      "Random_Forest": {
+        "n_estimators": 200,
+        "max_depth": null,
+        "min_samples_leaf": 2
+      },
+      "XGBoost": {
+        "n_estimators": 150,
+        "max_depth": 3,
+        "learning_rate": 0.07766184280392888,
+        "subsample": 0.8320457481218804,
+        "colsample_bytree": 0.7366114704534336,
+        "reg_lambda": 0.9780337016659408
+      }
+    },
+    "deep": {
+      "lr": 0.00036025039217688976,
+      "weight_decay": 0.0022413234378101127,
+      "batch_size": 16,
+      "max_epochs": 120,
+      "patience": 18,
+      "dropout": 0.43797121157609575,
+      "activation": "relu",
+      "hidden_dims": [
+        128,
+        64
+      ]
+    }
+  },
+  "D1_T1_B": {
+    "tabular": {
+      "Linear_Logistic": {
+        "alpha": 76.08829421251862
+      },
+      "Decision_Tree": {
+        "max_depth": 2,
+        "min_samples_leaf": 13
+      },
+      "KNN": {
+        "n_neighbors": 9,
+        "weights": "uniform"
+      },
+      "SVM": {
+        "C": 11.536162338241386,
+        "gamma": "scale"
+      },
+      "Random_Forest": {
+        "n_estimators": 350,
+        "max_depth": null,
+        "min_samples_leaf": 4
+      },
+      "XGBoost": {
+        "n_estimators": 200,
+        "max_depth": 6,
+        "learning_rate": 0.018187859051288217,
+        "subsample": 0.8542703315240835,
+        "colsample_bytree": 0.8777243706586128,
+        "reg_lambda": 0.1238513729886093
+      }
+    },
+    "deep": {
+      "lr": 0.0010823551668255817,
+      "weight_decay": 0.0008810003129071785,
+      "batch_size": 32,
+      "max_epochs": 120,
+      "patience": 18,
+      "dropout": 0.1698858237554259,
+      "activation": "relu",
+      "hidden_dims": [
+        128,
+        64
+      ]
+    }
+  },
+  "D1_T2_A": {
+    "tabular": {
+      "Linear_Logistic": {
+        "C": 15.994091701280443
+      },
+      "Decision_Tree": {
+        "max_depth": 6,
+        "min_samples_leaf": 15
+      },
+      "KNN": {
+        "n_neighbors": 11,
+        "weights": "uniform"
+      },
+      "SVM": {
+        "C": 1.1748439548007032,
+        "gamma": "auto"
+      },
+      "Random_Forest": {
+        "n_estimators": 200,
+        "max_depth": null,
+        "min_samples_leaf": 2
+      },
+      "XGBoost": {
+        "n_estimators": 300,
+        "max_depth": 7,
+        "learning_rate": 0.01325811418704916,
+        "subsample": 0.7456809315012306,
+        "colsample_bytree": 0.7208759306426712,
+        "reg_lambda": 0.10353677627159782
+      }
+    },
+    "deep": {
+      "lr": 0.00036025039217688976,
+      "weight_decay": 0.0022413234378101127,
+      "batch_size": 16,
+      "max_epochs": 120,
+      "patience": 18,
+      "dropout": 0.43797121157609575,
+      "activation": "relu",
+      "hidden_dims": [
+        128,
+        64
+      ]
+    }
+  },
+  "D1_T2_B": {
+    "tabular": {
+      "Linear_Logistic": {
+        "C": 32.859708169642424
+      },
+      "Decision_Tree": {
+        "max_depth": 2,
+        "min_samples_leaf": 13
+      },
+      "KNN": {
+        "n_neighbors": 7,
+        "weights": "distance"
+      },
+      "SVM": {
+        "C": 0.22158645374549912,
+        "gamma": "auto"
+      },
+      "Random_Forest": {
+        "n_estimators": 250,
+        "max_depth": 16,
+        "min_samples_leaf": 7
+      },
+      "XGBoost": {
+        "n_estimators": 200,
+        "max_depth": 7,
+        "learning_rate": 0.01303561122512888,
+        "subsample": 0.7587948587257435,
+        "colsample_bytree": 0.7135681866731614,
+        "reg_lambda": 0.4473636174621265
+      }
+    },
+    "deep": {
+      "lr": 0.00036025039217688976,
+      "weight_decay": 0.0022413234378101127,
+      "batch_size": 16,
+      "max_epochs": 120,
+      "patience": 18,
+      "dropout": 0.43797121157609575,
+      "activation": "relu",
+      "hidden_dims": [
+        128,
+        64
+      ]
+    }
+  },
+  "D1_T3_A": {
+    "tabular": {
+      "Linear_Logistic": {
+        "C": 1.6383993835282318
+      },
+      "Decision_Tree": {
+        "max_depth": 3,
+        "min_samples_leaf": 3
+      },
+      "KNN": {
+        "n_neighbors": 15,
+        "weights": "uniform"
+      },
+      "SVM": {
+        "C": 5.675206026988746,
+        "gamma": "auto"
+      },
+      "Random_Forest": {
+        "n_estimators": 200,
+        "max_depth": null,
+        "min_samples_leaf": 2
+      },
+      "XGBoost": {
+        "n_estimators": 200,
+        "max_depth": 6,
+        "learning_rate": 0.018187859051288217,
+        "subsample": 0.8542703315240835,
+        "colsample_bytree": 0.8777243706586128,
+        "reg_lambda": 0.1238513729886093
+      }
+    },
+    "deep": {
+      "lr": 0.00036025039217688976,
+      "weight_decay": 0.0022413234378101127,
+      "batch_size": 16,
+      "max_epochs": 120,
+      "patience": 18,
+      "dropout": 0.43797121157609575,
+      "activation": "relu",
+      "hidden_dims": [
+        128,
+        64
+      ]
+    }
+  },
+  "D1_T3_B": {
+    "tabular": {
+      "Linear_Logistic": {
+        "C": 0.13347524907093808
+      },
+      "Decision_Tree": {
+        "max_depth": 11,
+        "min_samples_leaf": 1
+      },
+      "KNN": {
+        "n_neighbors": 19,
+        "weights": "distance"
+      },
+      "SVM": {
+        "C": 0.22158645374549912,
+        "gamma": "auto"
+      },
+      "Random_Forest": {
+        "n_estimators": 150,
+        "max_depth": 6,
+        "min_samples_leaf": 4
+      },
+      "XGBoost": {
+        "n_estimators": 250,
+        "max_depth": 3,
+        "learning_rate": 0.012151617026673379,
+        "subsample": 0.984665661176,
+        "colsample_bytree": 0.9896896099223678,
+        "reg_lambda": 4.138040112561016
+      }
+    },
+    "deep": {
+      "lr": 0.0010823551668255817,
+      "weight_decay": 0.0008810003129071785,
+      "batch_size": 32,
+      "max_epochs": 120,
+      "patience": 18,
+      "dropout": 0.1698858237554259,
+      "activation": "relu",
+      "hidden_dims": [
+        128,
+        64
+      ]
+    }
+  },
+  "D2_T1_A": {
+    "tabular": {
+      "Linear_Logistic": {
+        "alpha": 9.675732510483002
+      },
+      "Decision_Tree": {
+        "max_depth": 4,
+        "min_samples_leaf": 3
+      },
+      "KNN": {
+        "n_neighbors": 11,
+        "weights": "uniform"
+      },
+      "SVM": {
+        "C": 5.675206026988746,
+        "gamma": "auto"
+      },
+      "Random_Forest": {
+        "n_estimators": 200,
+        "max_depth": 6,
+        "min_samples_leaf": 3
+      },
+      "XGBoost": {
+        "n_estimators": 250,
+        "max_depth": 3,
+        "learning_rate": 0.014564364718423954,
+        "subsample": 0.8721314747144847,
+        "colsample_bytree": 0.7100026846254025,
+        "reg_lambda": 0.6008301560257276
+      }
+    },
+    "deep": {
+      "lr": 0.00036025039217688976,
+      "weight_decay": 0.0022413234378101127,
+      "batch_size": 16,
+      "max_epochs": 120,
+      "patience": 18,
+      "dropout": 0.43797121157609575,
+      "activation": "relu",
+      "hidden_dims": [
+        128,
+        64
+      ]
+    }
+  },
+  "D2_T1_B": {
+    "tabular": {
+      "Linear_Logistic": {
+        "alpha": 76.08829421251862
+      },
+      "Decision_Tree": {
+        "max_depth": 2,
+        "min_samples_leaf": 13
+      },
+      "KNN": {
+        "n_neighbors": 15,
+        "weights": "uniform"
+      },
+      "SVM": {
+        "C": 1.1748439548007032,
+        "gamma": "auto"
+      },
+      "Random_Forest": {
+        "n_estimators": 100,
+        "max_depth": null,
+        "min_samples_leaf": 5
+      },
+      "XGBoost": {
+        "n_estimators": 200,
+        "max_depth": 7,
+        "learning_rate": 0.01303561122512888,
+        "subsample": 0.7587948587257435,
+        "colsample_bytree": 0.7135681866731614,
+        "reg_lambda": 0.4473636174621265
+      }
+    },
+    "deep": {
+      "lr": 0.0016277694005889438,
+      "weight_decay": 0.0005675206026988746,
+      "batch_size": 16,
+      "max_epochs": 120,
+      "patience": 18,
+      "dropout": 0.10720457300353087,
+      "activation": "gelu",
+      "hidden_dims": [
+        128,
+        64
+      ]
+    }
+  },
+  "D2_T2_A": {
+    "tabular": {
+      "Linear_Logistic": {
+        "C": 0.24289169469748878
+      },
+      "Decision_Tree": {
+        "max_depth": 6,
+        "min_samples_leaf": 15
+      },
+      "KNN": {
+        "n_neighbors": 3,
+        "weights": "uniform"
+      },
+      "SVM": {
+        "C": 0.846800857524833,
+        "gamma": "scale"
+      },
+      "Random_Forest": {
+        "n_estimators": 250,
+        "max_depth": null,
+        "min_samples_leaf": 3
+      },
+      "XGBoost": {
+        "n_estimators": 150,
+        "max_depth": 7,
+        "learning_rate": 0.08960785365368121,
+        "subsample": 0.8795975452591109,
+        "colsample_bytree": 0.7468055921327309,
+        "reg_lambda": 0.20511104188433976
+      }
+    },
+    "deep": {
+      "lr": 0.0008605034792033121,
+      "weight_decay": 0.0022648248189516837,
+      "batch_size": 16,
+      "max_epochs": 120,
+      "patience": 18,
+      "dropout": 0.3561978796339918,
+      "activation": "gelu",
+      "hidden_dims": [
+        128,
+        64
+      ]
+    }
+  },
+  "D2_T2_B": {
+    "tabular": {
+      "Linear_Logistic": {
+        "C": 0.037766633271073366
+      },
+      "Decision_Tree": {
+        "max_depth": 6,
+        "min_samples_leaf": 5
+      },
+      "KNN": {
+        "n_neighbors": 3,
+        "weights": "uniform"
+      },
+      "SVM": {
+        "C": 1.2866238000304455,
+        "gamma": "auto"
+      },
+      "Random_Forest": {
+        "n_estimators": 150,
+        "max_depth": 6,
+        "min_samples_leaf": 4
+      },
+      "XGBoost": {
+        "n_estimators": 200,
+        "max_depth": 3,
+        "learning_rate": 0.1334238325679391,
+        "subsample": 0.8833940481941366,
+        "colsample_bytree": 0.9315270321653191,
+        "reg_lambda": 6.130052595857998
+      }
+    },
+    "deep": {
+      "lr": 0.00036025039217688976,
+      "weight_decay": 0.0022413234378101127,
+      "batch_size": 16,
+      "max_epochs": 120,
+      "patience": 18,
+      "dropout": 0.43797121157609575,
+      "activation": "relu",
+      "hidden_dims": [
+        128,
+        64
+      ]
+    }
+  },
+  "D2_T3_A": {
+    "tabular": {
+      "Linear_Logistic": {
+        "C": 0.572893359911014
+      },
+      "Decision_Tree": {
+        "max_depth": 5,
+        "min_samples_leaf": 7
+      },
+      "KNN": {
+        "n_neighbors": 7,
+        "weights": "distance"
+      },
+      "SVM": {
+        "C": 1.348157560360142,
+        "gamma": "scale"
+      },
+      "Random_Forest": {
+        "n_estimators": 300,
+        "max_depth": 16,
+        "min_samples_leaf": 2
+      },
+      "XGBoost": {
+        "n_estimators": 200,
+        "max_depth": 5,
+        "learning_rate": 0.0970168697446366,
+        "subsample": 0.922448697246701,
+        "colsample_bytree": 0.7015308767237637,
+        "reg_lambda": 0.3256362488834786
+      }
+    },
+    "deep": {
+      "lr": 0.00036025039217688976,
+      "weight_decay": 0.0022413234378101127,
+      "batch_size": 16,
+      "max_epochs": 120,
+      "patience": 18,
+      "dropout": 0.43797121157609575,
+      "activation": "relu",
+      "hidden_dims": [
+        128,
+        64
+      ]
+    }
+  },
+  "D2_T3_B": {
+    "tabular": {
+      "Linear_Logistic": {
+        "C": 0.037766633271073366
+      },
+      "Decision_Tree": {
+        "max_depth": 10,
+        "min_samples_leaf": 9
+      },
+      "KNN": {
+        "n_neighbors": 3,
+        "weights": "uniform"
+      },
+      "SVM": {
+        "C": 1.348157560360142,
+        "gamma": "scale"
+      },
+      "Random_Forest": {
+        "n_estimators": 200,
+        "max_depth": 6,
+        "min_samples_leaf": 3
+      },
+      "XGBoost": {
+        "n_estimators": 100,
+        "max_depth": 7,
+        "learning_rate": 0.06054365855469249,
+        "subsample": 0.9124217733388136,
+        "colsample_bytree": 0.7061753482887407,
+        "reg_lambda": 8.706020878304855
+      }
+    },
+    "deep": {
+      "lr": 0.00036025039217688976,
+      "weight_decay": 0.0022413234378101127,
+      "batch_size": 16,
+      "max_epochs": 120,
+      "patience": 18,
+      "dropout": 0.43797121157609575,
+      "activation": "relu",
+      "hidden_dims": [
+        128,
+        64
+      ]
+    }
+  },
+  "D3_T4_A": {
+    "tabular": {
+      "Linear_Logistic": {
+        "C": 0.037766633271073366
+      },
+      "Decision_Tree": {
+        "max_depth": 6,
+        "min_samples_leaf": 15
+      },
+      "KNN": {
+        "n_neighbors": 5,
+        "weights": "distance"
+      },
+      "SVM": {
+        "C": 5.675206026988746,
+        "gamma": "auto"
+      },
+      "Random_Forest": {
+        "n_estimators": 300,
+        "max_depth": 16,
+        "min_samples_leaf": 5
+      },
+      "XGBoost": {
+        "n_estimators": 200,
+        "max_depth": 4,
+        "learning_rate": 0.06252287916406214,
+        "subsample": 0.7418481581956126,
+        "colsample_bytree": 0.7876433945605654,
+        "reg_lambda": 0.540410385464733
+      }
+    },
+    "deep": {
+      "lr": 0.0008605034792033121,
+      "weight_decay": 0.0022648248189516837,
+      "batch_size": 16,
+      "max_epochs": 120,
+      "patience": 18,
+      "dropout": 0.3561978796339918,
+      "activation": "gelu",
+      "hidden_dims": [
+        128,
+        64
+      ]
+    }
+  },
+  "D3_T4_B": {
+    "tabular": {
+      "Linear_Logistic": {
+        "C": 0.24289169469748878
+      },
+      "Decision_Tree": {
+        "max_depth": 4,
+        "min_samples_leaf": 3
+      },
+      "KNN": {
+        "n_neighbors": 5,
+        "weights": "distance"
+      },
+      "SVM": {
+        "C": 5.675206026988746,
+        "gamma": "auto"
+      },
+      "Random_Forest": {
+        "n_estimators": 250,
+        "max_depth": 16,
+        "min_samples_leaf": 7
+      },
+      "XGBoost": {
+        "n_estimators": 100,
+        "max_depth": 7,
+        "learning_rate": 0.06054365855469249,
+        "subsample": 0.9124217733388136,
+        "colsample_bytree": 0.7061753482887407,
+        "reg_lambda": 8.706020878304855
+      }
+    },
+    "deep": {
+      "lr": 0.0008605034792033121,
+      "weight_decay": 0.0022648248189516837,
+      "batch_size": 16,
+      "max_epochs": 120,
+      "patience": 18,
+      "dropout": 0.3561978796339918,
+      "activation": "gelu",
+      "hidden_dims": [
+        128,
+        64
+      ]
+    }
+  }
+}
